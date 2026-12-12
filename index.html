@@ -74,29 +74,44 @@ body { background: #0b1020; }
 #rain.no { background: rgba(0,0,0,0.22); color: rgba(255,255,255,0.75); }
 
 /* riga in basso */
-#bottom { height: 176px; margin-bottom: 12px; }
-#days { -webkit-flex: 2.1 1 0; flex: 2.1 1 0; margin-right: 12px; padding: 12px 8px; }
+#bottom { height: 158px; margin-bottom: 12px; }
+#days { -webkit-flex: 1.9 1 0; flex: 1.9 1 0; margin-right: 12px; padding: 12px 8px; }
 .day { -webkit-flex: 1 1 0; flex: 1 1 0; text-align: center;
   display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column; -webkit-justify-content: center; justify-content: center; }
 .dName { font-size: 17px; }
-.dIcon { font-size: 38px; margin: 6px 0; }
+.dIcon { font-size: 34px; margin: 4px 0; }
 .dTemp { font-size: 21px; }
 .dRain { font-size: 13px; color: #9cc8ff; margin-top: 3px; height: 16px; }
 #sole { -webkit-flex: 1 1 0; flex: 1 1 0; margin-right: 12px; }
 .sl { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; margin-top: 9px; font-size: 18px; white-space: nowrap; }
 .sl .e { font-size: 26px; width: 38px; }
-#borsa { -webkit-flex: 1.15 1 0; flex: 1.15 1 0; }
-.b { display: -webkit-flex; display: flex; -webkit-justify-content: space-between; justify-content: space-between; font-size: 17px; margin-top: 8px; }
+#borsa { -webkit-flex: 1.4 1 0; flex: 1.4 1 0; }
+.b { display: -webkit-flex; display: flex; -webkit-justify-content: space-between; justify-content: space-between; font-size: 17px; margin-top: 8px; white-space: nowrap; }
 .su { color: #5fd38d; } .giu { color: #ff7b72; }
 
 /* notizie */
-#news { height: 50px; padding: 0 20px; border-radius: 16px; background: rgba(0,0,0,0.3);
+#news { min-height: 68px; padding: 8px 20px; cursor: pointer; box-sizing: border-box; -webkit-box-sizing: border-box; border-radius: 16px; background: rgba(0,0,0,0.3);
   display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; overflow: hidden; }
 #newsCat { font-size: 12px; font-weight: bold; letter-spacing: 1.5px; padding: 5px 9px; border-radius: 7px; margin-right: 14px; white-space: nowrap; }
 .cat-BORSA { background: #1f7a4d; } .cat-JUVENTUS { background: #f2f2f2; color: #111; } .cat-FERRARI { background: #c8102e; }
-#newsTxt { font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; -webkit-flex: 1 1 auto; flex: 1 1 auto;
+#newsTxt { font-size: 18px; line-height: 1.3; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; -webkit-flex: 1 1 auto; flex: 1 1 auto;
   -webkit-transition: opacity 0.6s; transition: opacity 0.6s; }
 #newsSrc { font-size: 13px; margin-left: 12px; white-space: nowrap; }
+#newsTap { font-size: 20px; margin-left: 10px; color: rgba(255,255,255,0.5); }
+
+/* finestra della notizia */
+#popup { display: none; position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 8; background: rgba(0,0,0,0.75); }
+#popBox { position: absolute; left: 60px; right: 60px; top: 90px; background: #f4f5f7; color: #15181d; border-radius: 22px; padding: 30px 34px;
+  display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; }
+#popTesto { -webkit-flex: 1 1 auto; flex: 1 1 auto; padding-right: 28px; }
+#popCat { display: inline-block; font-size: 12px; font-weight: bold; letter-spacing: 1.5px; padding: 5px 9px; border-radius: 7px; color: #fff; }
+#popTitolo { font-size: 28px; line-height: 1.3; margin: 16px 0 10px; font-weight: 500; }
+#popFonte { font-size: 16px; color: #6a717c; }
+#popQr { text-align: center; font-size: 14px; color: #6a717c; }
+#popQr img { display: block; width: 230px; height: 230px; margin-bottom: 8px; image-rendering: pixelated; }
+#popBtn { margin-top: 24px; }
+.btn { display: inline-block; font-size: 18px; padding: 12px 22px; border-radius: 12px; margin-right: 12px; text-decoration: none; cursor: pointer; }
+.btn1 { background: #15181d; color: #fff; } .btn2 { background: #dde0e5; color: #15181d; }
 
 /* modalità notte rossa */
 #notte { display: none; position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 5; background: #000; text-align: center; }
@@ -138,18 +153,28 @@ body.notte #wrap { display: none; }
       <div id="borsaList"><div class="b muted">Carico…</div></div>
     </div>
   </div>
-  <div id="news"><span id="newsCat" class="cat-BORSA">NOTIZIE</span><span id="newsTxt" class="muted">Carico le notizie…</span><span id="newsSrc" class="muted"></span></div>
+  <div id="news"><span id="newsCat" class="cat-BORSA">NOTIZIE</span><span id="newsTxt" class="muted">Carico le notizie…</span><span id="newsSrc" class="muted"></span><span id="newsTap">›</span></div>
+<div id="popup"><div id="popBox">
+  <div id="popTesto">
+    <span id="popCat"></span>
+    <div id="popTitolo"></div>
+    <div id="popFonte"></div>
+    <div id="popBtn"><a id="popApri" class="btn btn1" href="#" target="_blank">Apri sull'iPad</a><span id="popChiudi" class="btn btn2">Chiudi</span></div>
+  </div>
+  <div id="popQr"><div id="qrImg"></div>Inquadra col telefono<br>per leggerla lì</div>
+</div></div>
 </div>
 <div id="notte"><div id="notteOra">--:--</div><div id="notteInfo"></div></div>
 
+<script src="qrcode.js"></script>
 <script>
 // Solo JavaScript ES5 (compatibile con iOS 9)
-var VERSIONE = "3";
+var VERSIONE = "4";
 var GIORNI = ["Domenica","Lunedì","Martedì","Mercoledì","Giovedì","Venerdì","Sabato"];
 var GIORNI_BREVI = ["Dom","Lun","Mar","Mer","Gio","Ven","Sab"];
 var MESI = ["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
 var NOTTE_DA = 23, NOTTE_A = 7;   // ore della modalità notte rossa
-var dati = null, notizie = [], iNotizia = 0, ultimoSfondo = "", ultimaIcona = "";
+var dati = null, notizie = [], iNotizia = 0, notiziaAttuale = null, popupAperto = false, timerPopup = null, ultimoSfondo = "", ultimaIcona = "";
 
 function pad(n) { return (n < 10 ? "0" : "") + n; }
 function $(id) { return document.getElementById(id); }
@@ -337,9 +362,10 @@ function mostraBorsa(lista) {
 
 /* ---------- notizie che si alternano ---------- */
 function prossimaNotizia() {
-  if (!notizie.length) return;
+  if (!notizie.length || popupAperto) return;
   var n = notizie[iNotizia % notizie.length];
   iNotizia++;
+  notiziaAttuale = n;
   $("newsTxt").style.opacity = "0";
   setTimeout(function () {
     $("newsCat").innerHTML = n.cat;
@@ -350,6 +376,43 @@ function prossimaNotizia() {
     $("newsTxt").style.opacity = "1";
   }, 600);
 }
+
+/* ---------- finestra notizia con QR code ---------- */
+var COLORI_CAT = { BORSA: "#1f7a4d", JUVENTUS: "#15181d", FERRARI: "#c8102e" };
+function apriNotizia() {
+  var n = notiziaAttuale;
+  if (!n) return;
+  popupAperto = true;
+  $("popCat").innerHTML = n.cat;
+  $("popCat").style.background = COLORI_CAT[n.cat] || "#444";
+  $("popTitolo").innerHTML = esc(n.titolo);
+  $("popFonte").innerHTML = esc(n.fonte || "");
+  $("popApri").href = n.link || "#";
+  $("popApri").style.display = n.link ? "inline-block" : "none";
+  $("qrImg").innerHTML = "";
+  $("popQr").style.display = "none";
+  if (n.link && window.qrcode) {
+    try {
+      var q = qrcode(0, "L");
+      q.addData(n.link);
+      q.make();
+      $("qrImg").innerHTML = q.createImgTag(4, 8);
+      $("popQr").style.display = "block";
+    } catch (e) {}
+  }
+  $("popup").style.display = "block";
+  clearTimeout(timerPopup);
+  timerPopup = setTimeout(chiudiNotizia, 90000);  // si chiude da sola dopo 90 secondi
+}
+function chiudiNotizia() {
+  $("popup").style.display = "none";
+  popupAperto = false;
+  clearTimeout(timerPopup);
+}
+$("news").onclick = apriNotizia;
+$("popChiudi").onclick = chiudiNotizia;
+$("popup").onclick = function (e) { if ((e.target || e.srcElement).id === "popup") chiudiNotizia(); };
+$("popApri").onclick = function () { setTimeout(chiudiNotizia, 500); };
 
 /* ---------- caricamento dati ---------- */
 function richiesta(url, ok, ko) {

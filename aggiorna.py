@@ -25,10 +25,10 @@ def meteo():
 
 
 TITOLI_BORSA = [
+    ("S&P 500", "^GSPC"),
     ("FTSE MIB", "FTSEMIB.MI"),
-    ("Ferrari", "RACE.MI"),
-    ("Juventus", "JUVE.MI"),
-    ("EUR/USD", "EURUSD=X"),
+    ("Palantir", "PLTR"),
+    ("Dow Jones", "^DJI"),
 ]
 
 
@@ -69,7 +69,8 @@ def notizie(per_categoria=6):
                     titolo = titolo[: -len(" - " + fonte)]
                 if not titolo:
                     continue
-                out.append({"cat": cat, "titolo": titolo, "fonte": fonte})
+                link = (item.findtext("link") or "").strip()
+                out.append({"cat": cat, "titolo": titolo, "fonte": fonte, "link": link})
                 n += 1
                 if n >= per_categoria:
                     break
