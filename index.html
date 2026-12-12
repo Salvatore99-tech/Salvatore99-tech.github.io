@@ -132,34 +132,41 @@ function mostraMeteo(j) {
       '</div>';
   }
   $("days").innerHTML = html;
-  var d = new Date();
-  $("status").innerHTML = "Meteo aggiornato alle " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+  var t = (cur.time || "").split("T")[1] || "";
+  $("status").innerHTML = "Meteo delle " + t;
 }
 
-function caricaMeteo(protocollo) {
-  var url = protocollo + "//api.open-meteo.com/v1/forecast?latitude=" + LAT + "&longitude=" + LON +
-    "&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m,is_day" +
-    "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max" +
-    "&timezone=Europe%2FRome&forecast_days=4";
+function richiesta(url, ok, ko) {
   var x = new XMLHttpRequest();
   x.open("GET", url, true);
-  x.timeout = 15000;
   x.onreadystatechange = function () {
     if (x.readyState !== 4) return;
     if (x.status === 200) {
-      try { mostraMeteo(JSON.parse(x.responseText)); return; } catch (e) {}
+      try { ok(JSON.parse(x.responseText)); return; } catch (e) {}
     }
-    // Se HTTPS fallisce (certificati troppo nuovi per iOS 9) riprova in HTTP
-    if (protocollo === "https:") { caricaMeteo("http:"); }
-    else { $("status").innerHTML = "Meteo non raggiungibile, riprovo tra 10 minuti"; }
+    ko();
   };
-  try { x.send(); } catch (e) { if (protocollo === "https:") caricaMeteo("http:"); }
+  try { x.send(); } catch (e) { ko(); }
+}
+
+function caricaMeteo() {
+  // 1) meteo.json salvato da GitHub accanto alla pagina (funziona anche su iOS 9)
+  richiesta("meteo.json?t=" + new Date().getTime(), mostraMeteo, function () {
+    // 2) in alternativa, direttamente dal servizio meteo (browser moderni)
+    richiesta("https://api.open-meteo.com/v1/forecast?latitude=" + LAT + "&longitude=" + LON +
+      "&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m,is_day" +
+      "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max" +
+      "&timezone=Europe%2FRome&forecast_days=4", mostraMeteo, function () {
+        $("status").innerHTML = "Meteo non raggiungibile, riprovo tra 5 minuti";
+        $("nowDesc").innerHTML = "Meteo non disponibile";
+      });
+  });
 }
 
 aggiornaOra();
 setInterval(aggiornaOra, 1000);
-caricaMeteo("https:");
-setInterval(function () { caricaMeteo("https:"); }, 10 * 60 * 1000);
+caricaMeteo();
+setInterval(caricaMeteo, 5 * 60 * 1000);
 // Ricarica completa ogni notte alle 4 per evitare rallentamenti
 setInterval(function () { var d = new Date(); if (d.getHours() === 4 && d.getMinutes() === 0) location.reload(); }, 60 * 1000);
 </script>
