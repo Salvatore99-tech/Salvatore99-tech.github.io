@@ -1,0 +1,24 @@
+name: Aggiorna meteo
+
+on:
+  schedule:
+    - cron: "*/20 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  meteo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scarica meteo Siracusa
+        run: |
+          curl -sf "https://api.open-meteo.com/v1/forecast?latitude=37.0755&longitude=15.2866&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Europe%2FRome&forecast_days=4" -o meteo.json
+      - name: Salva
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+          git add meteo.json
+          git diff --cached --quiet || (git commit -m "Aggiorna meteo" && git push)
