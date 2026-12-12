@@ -82,10 +82,11 @@ body { background: #0b1020; }
 .dIcon { font-size: 34px; margin: 4px 0; }
 .dTemp { font-size: 21px; }
 .dRain { font-size: 13px; color: #9cc8ff; margin-top: 3px; height: 16px; }
-#sole { -webkit-flex: 1 1 0; flex: 1 1 0; margin-right: 12px; }
-.sl { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; margin-top: 9px; font-size: 18px; white-space: nowrap; }
-.sl .e { font-size: 26px; width: 38px; }
-#borsa { -webkit-flex: 1.4 1 0; flex: 1.4 1 0; }
+#sole { -webkit-flex: 1 1 0; flex: 1 1 0; margin-right: 12px; min-width: 0; overflow: hidden; padding-right: 12px; }
+.sl { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; margin-top: 8px; font-size: 16px; line-height: 1.15; }
+.sl .e { font-size: 22px; width: 32px; -webkit-flex: 0 0 32px; flex: 0 0 32px; }
+.sl .p { font-size: 13px; }
+#borsa { -webkit-flex: 1.4 1 0; flex: 1.4 1 0; min-width: 0; overflow: hidden; }
 .b { display: -webkit-flex; display: flex; -webkit-justify-content: space-between; justify-content: space-between; font-size: 17px; margin-top: 8px; white-space: nowrap; }
 .su { color: #5fd38d; } .giu { color: #ff7b72; }
 
@@ -112,6 +113,15 @@ body { background: #0b1020; }
 #popBtn { margin-top: 24px; }
 .btn { display: inline-block; font-size: 18px; padding: 12px 22px; border-radius: 12px; margin-right: 12px; text-decoration: none; cursor: pointer; }
 .btn1 { background: #15181d; color: #fff; } .btn2 { background: #dde0e5; color: #15181d; }
+
+/* iPad in verticale: previsioni su una riga, Sole/Luna e Borsa sotto */
+@media (max-width: 820px) {
+  #bottom { height: auto; -webkit-flex-wrap: wrap; flex-wrap: wrap; }
+  #days { -webkit-flex: 1 1 100%; flex: 1 1 100%; margin-right: 0; margin-bottom: 12px; height: 150px; }
+  #sole, #borsa { height: 150px; }
+  #time { font-size: 118px; }
+  #nowExtra { font-size: 13px; }
+}
 
 /* modalità notte rossa */
 #notte { display: none; position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 5; background: #000; text-align: center; }
@@ -169,7 +179,7 @@ body.notte #wrap { display: none; }
 <script src="qrcode.js"></script>
 <script>
 // Solo JavaScript ES5 (compatibile con iOS 9)
-var VERSIONE = "4";
+var VERSIONE = "5";
 var GIORNI = ["Domenica","Lunedì","Martedì","Mercoledì","Giovedì","Venerdì","Sabato"];
 var GIORNI_BREVI = ["Dom","Lun","Mar","Mer","Gio","Ven","Sab"];
 var MESI = ["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
@@ -285,7 +295,7 @@ function luna() {
   var i = Math.floor((eta / ciclo) * 8 + 0.5) % 8;
   var luce = Math.round((1 - Math.cos(2 * Math.PI * eta / ciclo)) / 2 * 100);
   $("lunaIco").innerHTML = fasi[i][0];
-  $("luna").innerHTML = fasi[i][1] + ' <span class="muted">' + luce + "%</span>";
+  $("luna").innerHTML = fasi[i][1] + ' <span class="muted p">' + luce + "%</span>";
 }
 
 /* ---------- pioggia in arrivo ---------- */
