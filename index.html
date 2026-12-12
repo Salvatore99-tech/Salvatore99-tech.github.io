@@ -39,7 +39,7 @@ body { background: #0b1020; }
 
 /* icona animata */
 #nowIcon { position: relative; width: 160px; height: 116px; margin: 2px auto 0; }
-.ic { position: absolute; line-height: 1; }
+.ic { position: absolute; line-height: 0; }
 .big { font-size: 96px; left: 30px; top: 6px; }
 .back { font-size: 84px; left: 14px; top: 0; }
 .front { font-size: 80px; left: 56px; top: 30px; }
@@ -50,9 +50,14 @@ body { background: #0b1020; }
 .drift { -webkit-animation: drift 7s ease-in-out infinite; animation: drift 7s ease-in-out infinite; }
 .drift2 { -webkit-animation: drift 11s ease-in-out infinite reverse; animation: drift 11s ease-in-out infinite reverse; }
 .flash { -webkit-animation: flash 3.5s linear infinite; animation: flash 3.5s linear infinite; }
-.goccia { position: absolute; width: 3px; height: 15px; border-radius: 2px; background: #7fb8ff; top: 84px; opacity: 0;
+.soft { opacity: 0.7; }
+.mini { position: relative; width: 56px; height: 42px; margin: 4px auto; }
+.mini .ic { position: absolute; }
+.mg { position: absolute; top: 31px; width: 3px; height: 9px; border-radius: 2px; background: #7fb8ff; }
+.mf { position: absolute; top: 32px; width: 6px; height: 6px; border-radius: 3px; background: #fff; }
+.goccia { position: absolute; width: 4px; height: 15px; border-radius: 2px; background: #7fb8ff; opacity: 0;
   -webkit-animation: cade 1.1s linear infinite; animation: cade 1.1s linear infinite; }
-.fiocco { position: absolute; font-size: 16px; top: 82px; opacity: 0; color: #fff;
+.fiocco { position: absolute; width: 8px; height: 8px; border-radius: 4px; background: #fff; opacity: 0;
   -webkit-animation: neve 2.6s linear infinite; animation: neve 2.6s linear infinite; }
 @-webkit-keyframes spin { from { -webkit-transform: rotate(0deg); } to { -webkit-transform: rotate(360deg); } }
 @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
@@ -80,12 +85,12 @@ body { background: #0b1020; }
 .day { -webkit-flex: 1 1 0; flex: 1 1 0; text-align: center;
   display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column; -webkit-justify-content: center; justify-content: center; }
 .dName { font-size: 17px; }
-.dIcon { font-size: 34px; margin: 4px 0; }
+.dIcon { margin: 2px 0; }
 .dTemp { font-size: 21px; }
 .dRain { font-size: 13px; color: #9cc8ff; margin-top: 3px; height: 16px; }
 #sole { -webkit-flex: 1 1 0; flex: 1 1 0; margin-right: 12px; min-width: 0; overflow: hidden; padding-right: 12px; }
 .sl { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; margin-top: 8px; font-size: 16px; line-height: 1.15; }
-.sl .e { font-size: 22px; width: 32px; -webkit-flex: 0 0 32px; flex: 0 0 32px; }
+.sl .e { width: 36px; -webkit-flex: 0 0 36px; flex: 0 0 36px; line-height: 0; }
 .sl .p { font-size: 13px; }
 #borsa { -webkit-flex: 1.4 1 0; flex: 1.4 1 0; min-width: 0; overflow: hidden; }
 .b { display: -webkit-flex; display: flex; -webkit-justify-content: space-between; justify-content: space-between; font-size: 17px; margin-top: 8px; white-space: nowrap; }
@@ -150,9 +155,9 @@ body.notte #wrap { display: none; }
     <div id="days" class="tile row"></div>
     <div id="sole" class="tile">
       <div class="label">Sole e Luna</div>
-      <div class="sl"><span class="e">🌅</span><span id="alba">--:--</span></div>
-      <div class="sl"><span class="e">🌇</span><span id="tramonto">--:--</span></div>
-      <div class="sl"><span class="e" id="lunaIco">🌕</span><span id="luna">&nbsp;</span></div>
+      <div class="sl"><span class="e" id="icoAlba"></span><span id="alba">--:--</span></div>
+      <div class="sl"><span class="e" id="icoTram"></span><span id="tramonto">--:--</span></div>
+      <div class="sl"><span class="e" id="lunaIco"></span><span id="luna">&nbsp;</span></div>
     </div>
     <div id="borsa" class="tile">
       <div class="label">Borsa</div>
@@ -170,7 +175,7 @@ body.notte #wrap { display: none; }
 
 <script>
 // Solo JavaScript ES5 (compatibile con iOS 9)
-var VERSIONE = "7";
+var VERSIONE = "8";
 var GIORNI = ["Domenica","Lunedì","Martedì","Mercoledì","Giovedì","Venerdì","Sabato"];
 var GIORNI_BREVI = ["Dom","Lun","Mar","Mer","Gio","Ven","Sab"];
 var MESI = ["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
@@ -216,27 +221,80 @@ function meteo(c, notte) {
   return ["·", "—", "coperto"];
 }
 
-function gocce(n, simbolo) {
+/* ---------- icone disegnate in SVG (gli emoji su iOS 9 restano minuscoli) ---------- */
+function svgSole(sz) {
+  var r = "", i;
+  for (i = 0; i < 8; i++) r += '<rect x="46" y="3" width="8" height="17" rx="4" transform="rotate(' + (i * 45) + ' 50 50)"/>';
+  return '<svg width="' + sz + '" height="' + sz + '" viewBox="0 0 100 100"><g fill="#FFB020">' + r +
+    '</g><circle cx="50" cy="50" r="25" fill="#FFD24A" stroke="#FFB020" stroke-width="3"/></svg>';
+}
+function svgLuna(sz) {
+  return '<svg width="' + sz + '" height="' + sz + '" viewBox="0 0 100 100"><path d="M60 10 A42 42 0 1 0 90 70 A34 34 0 1 1 60 10 Z" fill="#F6E7A8"/></svg>';
+}
+function svgNuvola(w, scura) {
+  var c1 = scura ? "#7E8A99" : "#D5DDE7", c2 = scura ? "#A3AEBB" : "#F4F7FA";
+  var forma = function (dy) {
+    return '<circle cx="38" cy="' + (48 + dy) + '" r="20"/><circle cx="64" cy="' + (36 + dy) + '" r="26"/><circle cx="90" cy="' + (50 + dy) + '" r="18"/>' +
+      '<rect x="20" y="' + (46 + dy) + '" width="88" height="24" rx="12"/>';
+  };
+  return '<svg width="' + w + '" height="' + Math.round(w * 0.66) + '" viewBox="0 0 125 82"><g fill="' + c1 + '">' + forma(5) +
+    '</g><g fill="' + c2 + '">' + forma(0) + '</g></svg>';
+}
+function svgFulmine(sz) {
+  return '<svg width="' + sz + '" height="' + Math.round(sz * 1.6) + '" viewBox="0 0 50 80"><polygon points="30,0 2,44 22,44 12,80 48,30 28,30 40,0" fill="#FFD23F"/></svg>';
+}
+function svgNebbia(w) {
+  return '<svg width="' + w + '" height="' + Math.round(w * 0.5) + '" viewBox="0 0 100 50" fill="#C9D2DD"><rect x="5" y="4" width="80" height="8" rx="4"/>' +
+    '<rect x="15" y="20" width="80" height="8" rx="4"/><rect x="0" y="36" width="70" height="8" rx="4"/></svg>';
+}
+function pos(html, left, top, cls) {
+  return '<div class="ic ' + (cls || "") + '" style="left:' + left + 'px;top:' + top + 'px">' + html + "</div>";
+}
+function gocce(n, neve, left0, top0) {
   var h = "", i;
   for (i = 0; i < n; i++) {
-    var left = 60 + i * 15, delay = (i * 0.23).toFixed(2);
-    if (simbolo) h += '<span class="fiocco" style="left:' + left + 'px;-webkit-animation-delay:' + delay + 's;animation-delay:' + delay + 's">❄︎</span>';
-    else h += '<span class="goccia" style="left:' + left + 'px;-webkit-animation-delay:' + delay + 's;animation-delay:' + delay + 's"></span>';
+    var left = left0 + i * 16, delay = (i * 0.23).toFixed(2);
+    h += '<span class="' + (neve ? "fiocco" : "goccia") + '" style="left:' + left + "px;top:" + top0 + "px;-webkit-animation-delay:" + delay + "s;animation-delay:" + delay + 's"></span>';
   }
   return h;
 }
-
 function iconaAnimata(code, notte) {
   var tipo = meteo(code, notte)[2];
-  var astro = notte ? "🌙" : "☀️";
-  if (tipo === "sereno") return '<span class="ic big ' + (notte ? "pulse" : "spin") + '">' + astro + '</span>';
-  if (tipo === "poco") return '<span class="ic back ' + (notte ? "pulse" : "spin") + '">' + astro + '</span><span class="ic front drift">☁️</span>';
-  if (tipo === "coperto") return '<span class="ic c2 drift2">☁️</span><span class="ic front drift">☁️</span>';
-  if (tipo === "nebbia") return '<span class="ic big pulse">🌫</span>';
-  if (tipo === "pioggia") return '<span class="ic front drift" style="top:0;left:36px;font-size:88px">☁️</span>' + gocce(5, false);
-  if (tipo === "neve") return '<span class="ic front drift" style="top:0;left:36px;font-size:88px">☁️</span>' + gocce(5, true);
-  if (tipo === "temporale") return '<span class="ic front" style="top:0;left:36px;font-size:88px">☁️</span><span class="ic flash" style="font-size:46px;left:66px;top:60px">⚡️</span>' + gocce(4, false);
-  return '<span class="ic big">·</span>';
+  var astro = notte ? pos(svgLuna(78), 34, 8, "pulse") : pos(svgSole(98), 30, 6, "spin");
+  if (tipo === "sereno") return astro;
+  if (tipo === "poco") return (notte ? pos(svgLuna(66), 16, 0, "pulse") : pos(svgSole(84), 10, 0, "spin")) + pos(svgNuvola(112), 42, 38, "drift");
+  if (tipo === "coperto") return pos(svgNuvola(92), 4, 4, "drift2 soft") + pos(svgNuvola(118), 38, 34, "drift");
+  if (tipo === "nebbia") return pos(svgNuvola(100), 30, 0, "") + pos(svgNebbia(100), 30, 62, "pulse");
+  if (tipo === "pioggia") return pos(svgNuvola(124), 18, 0, "drift") + gocce(5, false, 46, 70);
+  if (tipo === "neve") return pos(svgNuvola(124), 18, 0, "drift") + gocce(5, true, 46, 70);
+  if (tipo === "temporale") return pos(svgNuvola(124, true), 18, 0, "") + pos(svgFulmine(30), 68, 50, "flash") + gocce(4, false, 40, 70);
+  return astro;
+}
+/* icona statica piccola per le previsioni */
+function iconaPiccola(code) {
+  var tipo = meteo(code, false)[2], h = "";
+  if (tipo === "sereno") h = pos(svgSole(40), 8, 0);
+  else if (tipo === "poco") h = pos(svgSole(32), 2, 0) + pos(svgNuvola(40), 14, 14);
+  else if (tipo === "coperto") h = pos(svgNuvola(34), 0, 2, "soft") + pos(svgNuvola(44), 12, 12);
+  else if (tipo === "nebbia") h = pos(svgNuvola(40), 8, 0) + pos(svgNebbia(40), 8, 22);
+  else if (tipo === "pioggia") h = pos(svgNuvola(46), 5, 0) + '<span class="mg" style="left:16px"></span><span class="mg" style="left:26px"></span><span class="mg" style="left:36px"></span>';
+  else if (tipo === "neve") h = pos(svgNuvola(46), 5, 0) + '<span class="mf" style="left:17px"></span><span class="mf" style="left:27px"></span><span class="mf" style="left:37px"></span>';
+  else if (tipo === "temporale") h = pos(svgNuvola(46, true), 5, 0) + pos(svgFulmine(14), 22, 20);
+  else h = pos(svgNuvola(44), 6, 6);
+  return '<div class="mini">' + h + "</div>";
+}
+/* alba / tramonto */
+function svgOrizzonte(su) {
+  var freccia = su ? '<polygon points="15,1 11,6 19,6" fill="#FFD24A"/>' : '<polygon points="15,7 11,2 19,2" fill="#FF9F43"/>';
+  return '<svg width="30" height="24" viewBox="0 0 30 24">' + freccia +
+    '<path d="M6 19 A9 9 0 0 1 24 19 Z" fill="' + (su ? "#FFD24A" : "#FF9F43") + '"/><rect x="1" y="19" width="28" height="2.5" rx="1.2" fill="rgba(255,255,255,0.7)"/></svg>';
+}
+/* fase lunare disegnata */
+function svgFaseLuna(p) {
+  var r = 10, cx = 12, cy = 12, rx = Math.abs(Math.cos(2 * Math.PI * p)) * r, d;
+  if (p < 0.5) d = "M" + cx + "," + (cy - r) + " A" + r + "," + r + " 0 0 1 " + cx + "," + (cy + r) + " A" + rx.toFixed(2) + "," + r + " 0 0 " + (p < 0.25 ? 0 : 1) + " " + cx + "," + (cy - r) + " Z";
+  else d = "M" + cx + "," + (cy - r) + " A" + r + "," + r + " 0 0 0 " + cx + "," + (cy + r) + " A" + rx.toFixed(2) + "," + r + " 0 0 " + (p > 0.75 ? 1 : 0) + " " + cx + "," + (cy - r) + " Z";
+  return '<svg width="26" height="26" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="rgba(255,255,255,0.14)"/><path d="' + d + '" fill="#F6E7A8"/></svg>';
 }
 
 /* ---------- sfondo che cambia con ora e tempo ---------- */
@@ -285,7 +343,7 @@ function luna() {
               ["🌕","Luna piena"],["🌖","Gibbosa calante"],["🌗","Ultimo quarto"],["🌘","Calante"]];
   var i = Math.floor((eta / ciclo) * 8 + 0.5) % 8;
   var luce = Math.round((1 - Math.cos(2 * Math.PI * eta / ciclo)) / 2 * 100);
-  $("lunaIco").innerHTML = fasi[i][0];
+  $("lunaIco").innerHTML = svgFaseLuna(eta / ciclo);
   $("luna").innerHTML = fasi[i][1] + ' <span class="muted p">' + luce + "%</span>";
 }
 
@@ -335,7 +393,7 @@ function mostraMeteo(m) {
     var data = new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
     var nome = i === 0 ? "Oggi" : i === 1 ? "Domani" : GIORNI_BREVI[data.getDay()] + " " + data.getDate();
     var pr = dd.precipitation_probability_max ? dd.precipitation_probability_max[i] : 0;
-    html += '<div class="day"><div class="dName">' + nome + '</div><div class="dIcon">' + meteo(dd.weather_code[i], false)[0] +
+    html += '<div class="day"><div class="dName">' + nome + '</div><div class="dIcon">' + iconaPiccola(dd.weather_code[i]) +
       '</div><div class="dTemp">' + Math.round(dd.temperature_2m_max[i]) + '° <span class="muted">' + Math.round(dd.temperature_2m_min[i]) +
       '°</span></div><div class="dRain">' + (pr > 0 ? "☂︎ " + pr + "%" : "") + "</div></div>";
   }
@@ -443,6 +501,7 @@ function controllaVersione() {
   });
 }
 
+$("icoAlba").innerHTML = svgOrizzonte(true); $("icoTram").innerHTML = svgOrizzonte(false);
 aggiornaOra(); luna(); aggiornaSfondo(); caricaDati();
 setInterval(aggiornaOra, 1000);
 setInterval(caricaDati, 5 * 60 * 1000);
