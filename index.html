@@ -97,8 +97,9 @@ body { background: #0b1020; }
 #juveTile { margin-right: 12px; }
 .badge { -webkit-flex: 0 0 52px; flex: 0 0 52px; height: 52px; border-radius: 14px; margin-right: 14px; font-weight: bold; font-size: 15px; letter-spacing: 1px;
   display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; -webkit-justify-content: center; justify-content: center; }
-.b-juve { background: #f2f2f2; color: #111; }
-.b-ferrari { background: #c8102e; color: #ffd200; font-size: 26px; }
+.b-juve { background: #fff; background-image: -webkit-linear-gradient(left, #111 0, #111 20%, #fff 20%, #fff 40%, #111 40%, #111 60%, #fff 60%, #fff 80%, #111 80%, #111 100%); color: #111; border: 2px solid #fff; box-sizing: border-box; -webkit-box-sizing: border-box; }
+.b-juve span { background: #fff; color: #111; padding: 2px 5px; border-radius: 5px; font-size: 13px; letter-spacing: 1px; }
+.b-ferrari { background: #c8102e; color: #ffd200; font-size: 19px; font-style: italic; letter-spacing: 0; border: 3px solid #ffd200; box-sizing: border-box; -webkit-box-sizing: border-box; }
 .spTxt { min-width: 0; -webkit-flex: 1 1 auto; flex: 1 1 auto; overflow: hidden; }
 .sp1 { font-size: 19px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sp2 { font-size: 14px; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -159,9 +160,9 @@ body.notte #wrap { display: none; }
     </div>
   </div>
   <div id="sport" class="row">
-    <div id="juveTile" class="tile sp"><div class="badge b-juve">JUV</div><div class="spTxt">
+    <div id="juveTile" class="tile sp"><div class="badge b-juve"><span>JUV</span></div><div class="spTxt">
       <div class="sp1" id="juve1">Juventus</div><div class="sp2 muted" id="juve2">Carico…</div><div class="sp3" id="juve3"></div></div></div>
-    <div id="ferrariTile" class="tile sp"><div class="badge b-ferrari">🐎</div><div class="spTxt">
+    <div id="ferrariTile" class="tile sp"><div class="badge b-ferrari">F1</div><div class="spTxt">
       <div class="sp1" id="f1a">Ferrari</div><div class="sp2 muted" id="f1b">Carico…</div><div class="sp3" id="f1c"></div></div></div>
   </div>
 </div>
@@ -169,7 +170,7 @@ body.notte #wrap { display: none; }
 
 <script>
 // Solo JavaScript ES5 (compatibile con iOS 9)
-var VERSIONE = "6";
+var VERSIONE = "7";
 var GIORNI = ["Domenica","Lunedì","Martedì","Mercoledì","Giovedì","Venerdì","Sabato"];
 var GIORNI_BREVI = ["Dom","Lun","Mar","Mer","Gio","Ven","Sab"];
 var MESI = ["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
