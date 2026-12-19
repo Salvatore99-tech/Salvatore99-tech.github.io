@@ -175,7 +175,7 @@ body.notte #wrap { display: none; }
 
 <script>
 // Solo JavaScript ES5 (compatibile con iOS 9)
-var VERSIONE = "8";
+var VERSIONE = "9";
 var GIORNI = ["Domenica","Lunedì","Martedì","Mercoledì","Giovedì","Venerdì","Sabato"];
 var GIORNI_BREVI = ["Dom","Lun","Mar","Mer","Gio","Ven","Sab"];
 var MESI = ["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
@@ -377,6 +377,30 @@ function pioggia(m) {
   $("rainTxt").innerHTML = "Niente pioggia nelle prossime 6 ore" + (max > 0 ? " · probabilità massima " + max + "%" : "");
 }
 
+/* icona del giorno calcolata sulle ore di luce (8-18), non sul momento peggiore */
+function codiceGiorno(m, giorno, codiceApi) {
+  var h = m.hourly;
+  if (!h || !h.time) return codiceApi;
+  var somma = 0, n = 0, pioggia = 0, codPioggia = 61, nebbia = 0, i;
+  for (i = 0; i < h.time.length; i++) {
+    if (h.time[i].substr(0, 10) !== giorno) continue;
+    var ora = parseInt(h.time[i].substr(11, 2), 10);
+    if (ora < 8 || ora > 18) continue;
+    var c = h.weather_code[i];
+    n++;
+    if (c >= 51) { pioggia++; codPioggia = Math.max(codPioggia === 61 ? 0 : codPioggia, c); continue; }
+    if (c === 45 || c === 48) { nebbia++; somma += 3; continue; }
+    somma += Math.min(c, 3);
+  }
+  if (!n) return codiceApi;
+  if (pioggia >= 2) return codPioggia || 61;
+  if (nebbia * 2 > n) return 45;
+  var media = somma / n;
+  if (media <= 1.0) return 0;
+  if (media <= 2.3) return 2;
+  return 3;
+}
+
 function mostraMeteo(m) {
   var cur = m.current, notte = cur.is_day === 0;
   var info = meteo(cur.weather_code, notte);
@@ -393,7 +417,7 @@ function mostraMeteo(m) {
     var data = new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
     var nome = i === 0 ? "Oggi" : i === 1 ? "Domani" : GIORNI_BREVI[data.getDay()] + " " + data.getDate();
     var pr = dd.precipitation_probability_max ? dd.precipitation_probability_max[i] : 0;
-    html += '<div class="day"><div class="dName">' + nome + '</div><div class="dIcon">' + iconaPiccola(dd.weather_code[i]) +
+    html += '<div class="day"><div class="dName">' + nome + '</div><div class="dIcon">' + iconaPiccola(codiceGiorno(m, dd.time[i], dd.weather_code[i])) +
       '</div><div class="dTemp">' + Math.round(dd.temperature_2m_max[i]) + '° <span class="muted">' + Math.round(dd.temperature_2m_min[i]) +
       '°</span></div><div class="dRain">' + (pr > 0 ? "☂︎ " + pr + "%" : "") + "</div></div>";
   }
